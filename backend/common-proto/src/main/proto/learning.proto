@@ -1,0 +1,158 @@
+syntax = "proto3";
+
+package com.tatarca.learning;
+
+option java_multiple_files = true;
+option java_package = "com.tatarca.grpc.learning";
+option java_outer_classname = "LearningProto";
+
+import "dictionary.proto";
+
+// Öğrenme Servisi - Quiz, ilerleme takibi
+service LearningService {
+    // Quiz oluştur
+    rpc CreateQuiz(CreateQuizRequest) returns (QuizResponse);
+    
+    // Quiz cevabını kontrol et
+    rpc SubmitAnswer(SubmitAnswerRequest) returns (SubmitAnswerResponse);
+    
+    // Kullanıcı ilerlemesini kaydet
+    rpc SaveProgress(SaveProgressRequest) returns (SaveProgressResponse);
+    
+    // Kullanıcı ilerlemesini getir
+    rpc GetUserProgress(GetUserProgressRequest) returns (UserProgressResponse);
+    
+    // Günlük kelime önerisi
+    rpc GetDailyWords(GetDailyWordsRequest) returns (DailyWordsResponse);
+    
+    // Kelime öğrenme durumunu güncelle
+    rpc UpdateWordStatus(UpdateWordStatusRequest) returns (UpdateWordStatusResponse);
+}
+
+// Quiz Tipleri
+enum QuizType {
+    WORD_TO_MEANING = 0;      // Kelimeden anlama
+    MEANING_TO_WORD = 1;      // Anlamdan kelimeye
+    FILL_IN_BLANK = 2;        // Boşluk doldurma
+    MULTIPLE_CHOICE = 3;      // Çoktan seçmeli
+}
+
+// Öğrenme Durumu
+enum LearningStatus {
+    NEW = 0;
+    LEARNING = 1;
+    REVIEWING = 2;
+    MASTERED = 3;
+}
+
+// İstek Mesajları
+message CreateQuizRequest {
+    string user_id = 1;
+    QuizType quiz_type = 2;
+    int32 question_count = 3;
+    string word_type = 4; // Opsiyonel: belirli kelime türü
+}
+
+message SubmitAnswerRequest {
+    string quiz_id = 1;
+    string question_id = 2;
+    string user_id = 3;
+    string selected_answer = 4;
+}
+
+message SaveProgressRequest {
+    string user_id = 1;
+    string word_id = 2;
+    bool is_correct = 3;
+    int64 response_time_ms = 4;
+}
+
+message GetUserProgressRequest {
+    string user_id = 1;
+}
+
+message GetDailyWordsRequest {
+    string user_id = 1;
+    int32 count = 2;
+}
+
+message UpdateWordStatusRequest {
+    string user_id = 1;
+    string word_id = 2;
+    LearningStatus status = 3;
+}
+
+// Yanıt Mesajları
+message QuizResponse {
+    string quiz_id = 1;
+    repeated QuizQuestion questions = 2;
+    QuizType quiz_type = 3;
+}
+
+message QuizQuestion {
+    string question_id = 1;
+    string question_text = 2;
+    string correct_word_id = 3;
+    repeated QuizOption options = 4;
+    com.tatarca.dictionary.WordEntry word = 5;
+}
+
+message QuizOption {
+    string option_id = 1;
+    string option_text = 2;
+}
+
+message SubmitAnswerResponse {
+    bool is_correct = 1;
+    string correct_answer = 2;
+    string explanation = 3;
+    int32 points_earned = 4;
+}
+
+message SaveProgressResponse {
+    bool success = 1;
+    int32 total_points = 2;
+    int32 streak_days = 3;
+}
+
+message UserProgressResponse {
+    string user_id = 1;
+    int32 total_words_learned = 2;
+    int32 total_points = 3;
+    int32 streak_days = 4;
+    repeated WordProgress word_progress = 5;
+    LearningStats stats = 6;
+}
+
+message WordProgress {
+    string word_id = 1;
+    string word = 2;
+    LearningStatus status = 3;
+    int32 correct_count = 4;
+    int32 incorrect_count = 5;
+    int64 last_reviewed = 6;
+}
+
+message LearningStats {
+    int32 words_today = 1;
+    int32 quizzes_completed = 2;
+    double accuracy_rate = 3;
+    int32 total_review_time_minutes = 4;
+}
+
+message DailyWordsResponse {
+    repeated com.tatarca.dictionary.WordEntry words = 1;
+    string date = 2;
+}
+
+message UpdateWordStatusResponse {
+    bool success = 1;
+    LearningStatus new_status = 2;
+}
+
+
+
+
+
+
+

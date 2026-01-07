@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package com.tatarca.dictionary;
+
+option java_multiple_files = true;
+option java_package = "com.tatarca.grpc.dictionary";
+option java_outer_classname = "DictionaryProto";
+
+// Sözlük Servisi - Tatarca-İngilizce kelime sorgulama
+service DictionaryService {
+    // Kelime ara
+    rpc SearchWord(SearchWordRequest) returns (SearchWordResponse);
+    
+    // Tüm kelimeleri listele (sayfalama ile)
+    rpc GetAllWords(GetAllWordsRequest) returns (GetAllWordsResponse);
+    
+    // Kelime detayı getir
+    rpc GetWordById(GetWordByIdRequest) returns (WordEntry);
+    
+    // Rastgele kelime getir
+    rpc GetRandomWords(GetRandomWordsRequest) returns (GetRandomWordsResponse);
+    
+    // Kelime türüne göre filtrele
+    rpc GetWordsByType(GetWordsByTypeRequest) returns (GetAllWordsResponse);
+}
+
+// İstek Mesajları
+message SearchWordRequest {
+    string query = 1;
+    int32 page = 2;
+    int32 size = 3;
+}
+
+message GetAllWordsRequest {
+    int32 page = 1;
+    int32 size = 2;
+}
+
+message GetWordByIdRequest {
+    string id = 1;
+}
+
+message GetRandomWordsRequest {
+    int32 count = 1;
+}
+
+message GetWordsByTypeRequest {
+    string pos = 1; // noun, verb, adj, etc.
+    int32 page = 2;
+    int32 size = 3;
+}
+
+// Yanıt Mesajları
+message SearchWordResponse {
+    repeated WordEntry words = 1;
+    int64 total_count = 2;
+    int32 page = 3;
+    int32 size = 4;
+}
+
+message GetAllWordsResponse {
+    repeated WordEntry words = 1;
+    int64 total_count = 2;
+    int32 page = 3;
+    int32 size = 4;
+}
+
+message GetRandomWordsResponse {
+    repeated WordEntry words = 1;
+}
+
+// Kelime Girişi
+message WordEntry {
+    string id = 1;
+    string word = 2;
+    string pos = 3; // Part of speech (noun, verb, adj, etc.)
+    string lang = 4;
+    string lang_code = 5;
+    repeated Sense senses = 6;
+    repeated WordForm forms = 7;
+    string etymology_text = 8;
+}
+
+// Kelime Anlamı
+message Sense {
+    string id = 1;
+    repeated string glosses = 2;
+    repeated string tags = 3;
+    repeated Example examples = 4;
+    repeated string links = 5;
+}
+
+// Örnek Cümle
+message Example {
+    string text = 1;
+    string english = 2;
+    string ref = 3;
+}
+
+// Kelime Formu
+message WordForm {
+    string form = 1;
+    repeated string tags = 2;
+    string source = 3;
+}
+
+
+
+
+
+
+

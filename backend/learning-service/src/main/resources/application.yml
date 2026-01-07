@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: learning-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/tatarca_learning
+      database: tatarca_learning
+
+# gRPC Server Configuration
+grpc:
+  server:
+    port: 9091
+    reflection-service-enabled: true
+  client:
+    dictionary-service:
+      address: static://localhost:9090
+      negotiation-type: plaintext
+
+# REST Server Configuration
+server:
+  port: 8082
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.tatarca: DEBUG
+    net.devh.boot.grpc: DEBUG
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+
+
+
+
+
+

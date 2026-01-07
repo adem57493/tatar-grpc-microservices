@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package com.tatarca.user;
+
+option java_multiple_files = true;
+option java_package = "com.tatarca.grpc.user";
+option java_outer_classname = "UserProto";
+
+// Kullanıcı Servisi - Kayıt, Giriş, Profil Yönetimi
+service UserService {
+    // Kullanıcı kaydı
+    rpc Register(RegisterRequest) returns (AuthResponse);
+    
+    // Kullanıcı girişi
+    rpc Login(LoginRequest) returns (AuthResponse);
+    
+    // Token doğrulama
+    rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+    
+    // Token yenileme
+    rpc RefreshToken(RefreshTokenRequest) returns (AuthResponse);
+    
+    // Kullanıcı profili getir
+    rpc GetProfile(GetProfileRequest) returns (UserProfile);
+    
+    // Profil güncelle
+    rpc UpdateProfile(UpdateProfileRequest) returns (UserProfile);
+    
+    // Şifre değiştir
+    rpc ChangePassword(ChangePasswordRequest) returns (GenericResponse);
+    
+    // Çıkış yap
+    rpc Logout(LogoutRequest) returns (GenericResponse);
+}
+
+// İstek Mesajları
+message RegisterRequest {
+    string email = 1;
+    string password = 2;
+    string username = 3;
+    string full_name = 4;
+}
+
+message LoginRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message ValidateTokenRequest {
+    string token = 1;
+}
+
+message RefreshTokenRequest {
+    string refresh_token = 1;
+}
+
+message GetProfileRequest {
+    string user_id = 1;
+}
+
+message UpdateProfileRequest {
+    string user_id = 1;
+    string username = 2;
+    string full_name = 3;
+    string avatar_url = 4;
+}
+
+message ChangePasswordRequest {
+    string user_id = 1;
+    string current_password = 2;
+    string new_password = 3;
+}
+
+message LogoutRequest {
+    string user_id = 1;
+    string token = 2;
+}
+
+// Yanıt Mesajları
+message AuthResponse {
+    bool success = 1;
+    string message = 2;
+    string access_token = 3;
+    string refresh_token = 4;
+    int64 expires_in = 5;
+    UserProfile user = 6;
+}
+
+message ValidateTokenResponse {
+    bool valid = 1;
+    string user_id = 2;
+    string email = 3;
+    string username = 4;
+    int64 expires_at = 5;
+}
+
+message GenericResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Kullanıcı Profili
+message UserProfile {
+    string id = 1;
+    string email = 2;
+    string username = 3;
+    string full_name = 4;
+    string avatar_url = 5;
+    int64 created_at = 6;
+    int64 last_login = 7;
+    UserStats stats = 8;
+}
+
+// Kullanıcı İstatistikleri
+message UserStats {
+    int32 total_words_learned = 1;
+    int32 total_quizzes_completed = 2;
+    int32 total_points = 3;
+    int32 current_streak = 4;
+    int32 longest_streak = 5;
+}
+
+
+
+
+
+
+

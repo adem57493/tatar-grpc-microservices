@@ -1,0 +1,127 @@
+version: '3.8'
+
+services:
+  # MongoDB - Veritabanı
+  mongodb:
+    image: mongo:7.0
+    container_name: tatarca-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=tatarca_dictionary
+    networks:
+      - tatarca-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # MinIO - Object Storage (S3 Uyumlu)
+  minio:
+    image: minio/minio:latest
+    container_name: tatarca-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    command: server /data --console-address ":9001"
+    networks:
+      - tatarca-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # Dictionary Service
+  dictionary-service:
+    build:
+      context: ./backend/dictionary-service
+      dockerfile: Dockerfile
+    container_name: tatarca-dictionary-service
+    ports:
+      - "8081:8081"
+      - "9090:9090"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/tatarca_dictionary
+      - MINIO_ENDPOINT=http://minio:9000
+      - GRPC_SERVER_PORT=9090
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - tatarca-network
+
+  # Learning Service
+  learning-service:
+    build:
+      context: ./backend/learning-service
+      dockerfile: Dockerfile
+    container_name: tatarca-learning-service
+    ports:
+      - "8082:8082"
+      - "9091:9091"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/tatarca_learning
+      - GRPC_CLIENT_DICTIONARY_SERVICE_ADDRESS=static://dictionary-service:9090
+      - GRPC_SERVER_PORT=9091
+    depends_on:
+      - dictionary-service
+    networks:
+      - tatarca-network
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: tatarca-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - DICTIONARY_SERVICE_URL=http://dictionary-service:8081
+      - LEARNING_SERVICE_URL=http://learning-service:8082
+    depends_on:
+      - dictionary-service
+      - learning-service
+    networks:
+      - tatarca-network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tatarca-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8080
+    depends_on:
+      - api-gateway
+    networks:
+      - tatarca-network
+
+networks:
+  tatarca-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  minio_data:
+
+
+
+
+
+
+

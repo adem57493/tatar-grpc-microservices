@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: dictionary-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/tatarca_dictionary
+      database: tatarca_dictionary
+
+# gRPC Server Configuration
+grpc:
+  server:
+    port: 9090
+    reflection-service-enabled: true
+
+# REST Server Configuration
+server:
+  port: 8081
+
+# MinIO Configuration
+minio:
+  endpoint: http://localhost:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: tatarca-data
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.tatarca: DEBUG
+    net.devh.boot.grpc: DEBUG
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
